@@ -4,7 +4,156 @@ import ru.objectcat.jsonstruct.JSONObject;
 import ru.objectcat.jsonstruct.JSONArray;
 import ru.objectcat.jsonstruct.JSONParserException;
 
+import ru.objectcat.jsonstruct.entity.Entity;
+
 public class JSONParser {
+	
+	public static String parseString(Entity entity) throws JSONParserException, Exception {
+		String result = "";
+		while(entity.isNext()) {
+			char el = entity.next();
+			if(el == '"') {
+				if(!entity.isNext()) {
+					throw new JSONParserException("JSON is not complete");
+				}
+				entity.next();
+				return result;
+			}else if(el == '\\') {
+				if(!entity.isNext()) {
+					throw new JSONParserException("");
+				}
+				el = entity.next();
+			}
+			result += el;
+		}
+		throw new JSONParserException("no end sumbol '\"'");
+	}
+	
+	public static JSONObject parseObject(Entity entity) throws JSONParserException, Exception{
+		JSONObject json = new JSONObject();
+		if(!positionStart(entity, '{')) {
+			throw new JSONParserException("no initial sumbol '{'");
+		}
+		while(entity.isNext()) {
+			entity.next();
+			if(!positionElement(entity)) {
+				throw new JSONParserException("no end sumbol '}'");
+			}else if(entity.getElement() == '}') {
+				if(entity.isNext()) {
+					entity.next();
+				}
+				return json;
+			}
+			json.add(parseKeyValue(entity));
+			if(!positionEnd(entity, '}')) {
+				throw new JSONParserException("no sumbol ',' or '}'");
+			}else if(entity.getElement() == '}') {
+				if(entity.isNext()) {
+					entity.next();
+				}
+				return json;
+			}
+		}
+		throw new JSONParserException("no end sumbol '}'");
+	}
+	
+	public static JSONArray parseArray(Entity entity) throws JSONParserException, Exception {
+		JSONArray json = new JSONArray();
+		if(!positionStart(entity, '[')) {
+			throw new JSONParserException("no initial sumbol '['");
+		}
+		while(entity.isNext()) {
+			entity.next();
+			if(!positionElement(entity)) {
+				throw new JSONParserException("no end sumbol ']'");
+			}else if(entity.getElement() == ']') {
+				if(entity.isNext()) {
+					entity.next();
+				}
+				return json;
+			}
+			json.add(parseValue(entity));
+			if(!positionEnd(entity, ']')) {
+				throw new JSONParserException("no sumbol ',' or ']' ");
+			}else if(entity.getElement() == ']') {
+				if(entity.isNext()) {
+					entity.next();
+				}
+				return json;
+			}
+		}
+		throw new JSONParserException("no end sumbol ']'");
+	}
+	
+	public static Object parseOther(Entity entity) throws JSONParserException, Exception {
+		String val = "" + entity.getElement();
+		while(entity.isNext()) {
+			char el = entity.next();
+			if(isIndent(el) || el == ',' || el == '}' || el == ']') {
+				break;
+			}
+			val += el;
+		}
+		
+		if(val.equals("true")) {
+			return true;
+		}else if(val.equals("false")) {
+			return false;
+		}else if(val.equals("null")) {
+			return null;
+		}else if(val.indexOf('.') == -1) {
+			return Long.parseLong(val);
+		}
+		return Double.parseDouble(val);
+	}
+	
+	public static Object parseValue(Entity entity) throws JSONParserException, Exception {
+		return switch(entity.getElement()) {
+		case '"' -> parseString(entity);
+		case '{' -> parseObject(entity);
+		case '[' -> parseArray(entity);
+		default -> parseOther(entity);
+		};
+	}
+	
+	private static JSONObject.KeyValue parseKeyValue(Entity entity) throws JSONParserException, Exception{
+		String key = parseString(entity);
+		if(!positionElement(entity) || entity.getElement() != ':') {
+			throw new JSONParserException("There is on key and value separator");
+		}
+		if(!entity.isNext()) {
+			throw new JSONParserException("no value");
+		}
+		entity.next();
+		positionElement(entity);
+		Object value = parseValue(entity);
+		return new JSONObject.KeyValue(key, value);
+	}
+	
+	private static boolean positionElement(Entity entity) throws Exception {
+		if(entity.isElement() && !isIndent(entity.getElement())) {
+			return true;
+		}
+		while(entity.isNext()) {
+			char el = entity.next();
+			if(!isIndent(el)) {
+				return true;
+			}
+		}
+		return false;
+	}
+	
+	private static boolean positionStart(Entity entity, char start) throws Exception {
+		return positionElement(entity) && entity.getElement() == start;
+	}
+	
+	private static boolean positionEnd(Entity entity, char end) throws Exception {
+		return positionElement(entity) && (entity.getElement() == ',' || entity.getElement() == end);
+	}
+	
+	
+	
+	
 	
 	public static JSONObject parseObject(String text) throws JSONParserException{
 		JSONObject json = new JSONObject();
@@ -60,17 +209,11 @@ public class JSONParser {
 	}
 	
 	private static JSONObject.KeyValue parseKeyValue(String text) throws JSONParserException{
-		int size = text.length();
 		String keyPars = getValueString(0, text);
 		int i = keyPars.length();
-		for(; i < size; i++) {
-			char el = text.charAt(i);
-			if(el == ':') {
-				break;	
-			}else if(isIndent(el)) {
-				continue;	
-			}
-			throw new JSONParserException("There is no ket and value separator");
+		i = positionElement(i, text);
+		if(i == -1 || text.charAt(i) != ':') {
+			throw new JSONParserException("There is no key and value separator");
 		}
 		i = positionElement(i + 1, text);
 		String valPars = text.substring(i);

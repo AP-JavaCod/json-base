@@ -2,6 +2,7 @@ package ru.objectcat.jsonstruct;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import ru.objectcat.jsonstruct.entity.Entity;
 import ru.objectcat.jsonstruct.parse.JSONFormat;
 import ru.objectcat.jsonstruct.parse.JSONParser;
 
@@ -17,6 +18,10 @@ public class JSONArray extends ArrayList<Object> {
 	
 	public static JSONArray prse(String text) throws JSONParserException{
 		return JSONParser.parseArray(text);
+	}
+	
+	public static JSONArray parse(Entity entit) throws Exception {
+		return JSONParser.parseArray(entit);
 	}
 	
 	@Override
