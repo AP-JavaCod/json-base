@@ -16,11 +16,12 @@ public class JSONArray extends ArrayList<Object> {
 		return array;
 	}
 	
+	@Deprecated
 	public static JSONArray prse(String text) throws JSONParserException{
 		return JSONParser.parseArray(text);
 	}
 	
-	public static JSONArray parse(Entity entit) throws Exception {
+	public static JSONArray parse(Entity entit) throws JSONParserException {
 		return JSONParser.parseArray(entit);
 	}
 	

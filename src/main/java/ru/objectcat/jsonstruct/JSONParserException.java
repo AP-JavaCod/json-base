@@ -6,6 +6,10 @@ public class JSONParserException extends Exception{
 		super(message);
 	}
 	
+	public JSONParserException(String message, Throwable cause) {
+		super(message, cause);
+	}
+	
 	@Deprecated
 	public JSONParserException(int index) {
 		super("index: " + index + " syntax error JSON");

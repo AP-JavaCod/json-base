@@ -20,7 +20,7 @@ parser:
 
 ```
 String jsonText = "{\"key1\":\"val\",\"key2\":\"valu2\"}";
-JSONObject json = JSONObject.parse(jsonText); //throws JSONParserException
+JSONObject json = JSONObject.parse(new StringEntity(jsonText)); //throws JSONParserException
 ```
 
 method getValue:
@@ -67,7 +67,7 @@ parser:
 
 ```
 String jsonText = "[\"val1\", \"val2\"]";
-JSONArray json = JSONArray.parse(josnText); //throws JSONParserException
+JSONArray json = JSONArray.parse(new StringEntity(jsonText)); //throws JSONParserException
 ```
 
 # Connect
@@ -76,10 +76,10 @@ maven:
 
 ```
 <dependency>
-  		<groupId>ru.object-cat.jsonstruct</groupId>
-  		<artifactId>json-base</artifactId>
-		<version>1.0.0</version>
-  	</dependency>
+	<groupId>ru.object-cat.jsonstruct</groupId>
+	<artifactId>json-base</artifactId>
+	<version>1.0.1</version>
+</dependency>
 ```
 
 module java:

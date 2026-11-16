@@ -9,11 +9,12 @@ import ru.objectcat.jsonstruct.parse.JSONParser;
 
 public class JSONObject extends HashMap<String, Object> implements Iterable<JSONObject.KeyValue> {
 	
+	@Deprecated
 	public static JSONObject parse(String text) throws JSONParserException {
 		return JSONParser.parseObject(text);
 	}
 	
-	public static JSONObject parse(Entity entity) throws Exception {
+	public static JSONObject parse(Entity entity) throws JSONParserException {
 		return JSONParser.parseObject(entity);
 	}
 	
