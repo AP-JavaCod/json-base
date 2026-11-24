@@ -20,12 +20,12 @@ public class InputEntity implements Entity, Closeable {
 	@Override
 	public boolean isNext() throws IOException {
 		nextVal = STREAM.read();
-		return nextVal > 0;
+		return nextVal != -1;
 	}
 	
 	@Override
 	public boolean isElement() {
-		return current > -1;
+		return current != -1;
 	}
 	
 	@Override
