@@ -52,7 +52,7 @@ JSON:
 cod:
 
 ```
-int age = r.getValue("sender", "age"); //-> age =56
+Object age = r.getValue("sender", "age"); //-> age =56
 ```
 
 ## JSONArray
@@ -78,12 +78,12 @@ maven:
 <dependency>
 	<groupId>ru.object-cat.jsonstruct</groupId>
 	<artifactId>json-base</artifactId>
-	<version>1.0.1</version>
+	<version>1.1.0</version>
 </dependency>
 ```
 
 module java:
 
 ```
-requires ru.objectcat.base;
+requires ru.objectcat.jsonstruct.base;
 ```

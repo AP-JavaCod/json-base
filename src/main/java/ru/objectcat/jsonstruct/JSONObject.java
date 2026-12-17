@@ -84,7 +84,8 @@ public class JSONObject extends HashMap<String, Object> implements Iterable<JSON
 		}
 		
 		public JSONBuilder add(KeyValue element) {
-			return put(element.KEY, element.VALUE);
+			JSON.add(element);
+			return this;
 		}
 		
 		@Override
