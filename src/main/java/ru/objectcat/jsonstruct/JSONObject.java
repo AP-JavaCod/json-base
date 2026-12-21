@@ -4,6 +4,7 @@ import java.util.Map;
 import java.util.HashMap;
 import java.util.Iterator;
 import ru.objectcat.jsonstruct.entity.Entity;
+import ru.objectcat.jsonstruct.entity.StringEntity;
 import ru.objectcat.jsonstruct.parse.JSONFormat;
 import ru.objectcat.jsonstruct.parse.JSONParser;
 
@@ -11,7 +12,7 @@ public class JSONObject extends HashMap<String, Object> implements Iterable<JSON
 	
 	@Deprecated
 	public static JSONObject parse(String text) throws JSONParserException {
-		return JSONParser.parseObject(text);
+		return parse(new StringEntity(text));
 	}
 	
 	public static JSONObject parse(Entity entity) throws JSONParserException {

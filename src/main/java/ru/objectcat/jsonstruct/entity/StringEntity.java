@@ -1,13 +1,13 @@
 package ru.objectcat.jsonstruct.entity;
 
 public class StringEntity implements Entity {
-
 	
 	private final String TEXT;
 	private int index;
 	
 	public StringEntity(String text) {
 		TEXT = text;
+		index = -1;
 	}
 	
 	@Override
