@@ -5,10 +5,13 @@ import java.util.HashMap;
 import java.util.Iterator;
 import ru.objectcat.jsonstruct.entity.Entity;
 import ru.objectcat.jsonstruct.entity.StringEntity;
+import ru.objectcat.jsonstruct.parse.JSONConverter;
 import ru.objectcat.jsonstruct.parse.JSONFormat;
-import ru.objectcat.jsonstruct.parse.JSONParser;
+import  ru.objectcat.jsonstruct.parse.JSONParser;
 
 public class JSONObject extends HashMap<String, Object> implements Iterable<JSONObject.KeyValue> {
+	
+	private static final JSONConverter<JSONObject, KeyValue> FORMAT = new ObjectJSONFormat();
 	
 	@Deprecated
 	public static JSONObject parse(String text) throws JSONParserException {
@@ -16,7 +19,7 @@ public class JSONObject extends HashMap<String, Object> implements Iterable<JSON
 	}
 	
 	public static JSONObject parse(Entity entity) throws JSONParserException {
-		return JSONParser.parseObject(entity);
+		return FORMAT.parse(entity);
 	}
 	
 	public Object add(KeyValue element) {
@@ -44,7 +47,7 @@ public class JSONObject extends HashMap<String, Object> implements Iterable<JSON
 	
 	@Override
 	public String toString() {
-		return JSONFormat.formatJSONObject(this);
+		return FORMAT.format(this);
 	}
 	
 	@Override
@@ -114,6 +117,39 @@ public class JSONObject extends HashMap<String, Object> implements Iterable<JSON
 			String key = KEYS.next();
 			Object value = JSONObject.this.get(key);
 			return new KeyValue(key, value);
+		}
+		
+	}
+	
+	private static class ObjectJSONFormat extends JSONConverter<JSONObject, KeyValue>{
+		
+		public ObjectJSONFormat() {
+			super('{', '}');
+		}
+		
+		@Override
+		protected String formatValue(KeyValue element) {
+			return element.toString();
+		}
+		
+		@Override
+		protected JSONObject createJSON() {
+			return new JSONObject();
+		}
+		
+		@Override
+		protected void parseValue(JSONObject json, Entity entity) throws JSONParserException {
+			String key = JSONParser.parseString(entity);
+			if(!(positionElement(entity) && entity.getElement() == ':')){
+				throw new JSONParserException("There is on key and value seporator");
+			}
+			if(!isNext(entity)) {
+				throw new JSONParserException("no value");
+			}
+			entity.next();
+			positionElement(entity);
+			Object value = JSONParser.parseValue(entity);
+			json.put(key, value);
 		}
 		
 	}

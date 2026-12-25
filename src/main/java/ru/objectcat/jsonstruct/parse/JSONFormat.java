@@ -10,11 +10,11 @@ public class JSONFormat {
 		if(value instanceof String s) {
 			return formatJSONString(s);
 		}else if(value instanceof JSONObject j) {
-			return formatJSONObject(j);
+			return j.toString();
 		}else if(value instanceof JSONArray a) {
-			return formatJSONArray(a);
+			return a.toString();
 		}else if(value instanceof JSONAdapter ad) {
-			return formatJSONObject(ad.toJSON());
+			return ad.toJSON().toString();
 		}else if(isValideOther(value)) {
 			return String.valueOf(value);
 		}
@@ -33,29 +33,6 @@ public class JSONFormat {
 			}
 		}
 		return '"' + result + '"';
-	}
-	
-	public static String formatJSONObject(JSONObject value) {
-		String result = "";
-		for(JSONObject.KeyValue el : value) {
-			if(!result.equals("")) {
-				result += ",";
-			}
-			result += el.toString();
-		}
-		return "{" + result + "}";
-	}
-	
-	public static String formatJSONArray(JSONArray value) {
-		String result = "";
-		for(Object el : value) {
-			String strValue = formatJSONValue(el);
-			if(!result.equals("")) {
-				result += ",";
-			}
-			result += strValue;
-		}
-		return '['  + result + ']';
 	}
 	
 	public static boolean isValide(Object value) {

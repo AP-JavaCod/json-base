@@ -32,22 +32,6 @@ public class JSONParser {
 		throw new JSONParserException("no end sumbol '\"'");
 	}
 	
-	public static JSONObject parseObject(Entity entity) throws JSONParserException{
-		JSONObject json = new JSONObject();
-		if(parseJSON(entity, '{', '}', e -> json.add(parseKeyValue(e)))) {
-			return json;
-		}
-		throw new JSONParserException("no end sumbol '}'");
-	}
-	
-	public static JSONArray parseArray(Entity entity) throws JSONParserException {
-		JSONArray json = new JSONArray();
-		if(parseJSON(entity, '[', ']', e -> json.add(parseValue(e)))) {
-			return json;
-		}
-		throw new JSONParserException("no end sumbol ']'");
-	}
-	
 	public static Object parseOther(Entity entity) throws JSONParserException {
 		char el = entity.getElement();
 		String val = "";
@@ -72,72 +56,10 @@ public class JSONParser {
 	public static Object parseValue(Entity entity) throws JSONParserException {
 		return switch(entity.getElement()) {
 		case '"' -> parseString(entity);
-		case '{' -> parseObject(entity);
-		case '[' -> parseArray(entity);
+		case '{' -> JSONObject.parse(entity);
+		case '[' -> JSONArray.parse(entity);
 		default -> parseOther(entity);
 		};
-	}
-	
-	private static boolean parseJSON(Entity entity, char start, char end, JSONParse parse) throws JSONParserException {
-		if(!positionStart(entity, start)) {
-			throw new JSONParserException("no initial sumbol '" + start + "'");
-		}
-		while(isNext(entity)) {
-			entity.next();
-			if(!positionElement(entity)) {
-				throw new JSONParserException("no end sumbol '" + end + "'");
-			}else if(entity.getElement() == end) {
-				if(isNext(entity)) {
-					entity.next();
-				}
-				return true;
-			}
-			parse.parse(entity);
-			if(!positionEnd(entity, end)) {
-				throw new JSONParserException("no sumbol ',' or '" + end + "'");
-			}else if(entity.getElement() == end) {
-				if(isNext(entity)) {
-					entity.next();
-				}
-				return true;
-			}
-		}
-		return false;
-	}
-	
-	private static JSONObject.KeyValue parseKeyValue(Entity entity) throws JSONParserException{
-		String key = parseString(entity);
-		if(!positionElement(entity) || entity.getElement() != ':') {
-			throw new JSONParserException("There is on key and value separator");
-		}
-		if(!isNext(entity)) {
-			throw new JSONParserException("no value");
-		}
-		entity.next();
-		positionElement(entity);
-		Object value = parseValue(entity);
-		return new JSONObject.KeyValue(key, value);
-	}
-	
-	private static boolean positionElement(Entity entity) throws JSONParserException {
-		if(entity.isElement() && !isIndent(entity.getElement())) {
-			return true;
-		}
-		while(isNext(entity)) {
-			char el = entity.next();
-			if(!isIndent(el)) {
-				return true;
-			}
-		}
-		return false;
-	}
-	
-	private static boolean positionStart(Entity entity, char start) throws JSONParserException {
-		return positionElement(entity) && entity.getElement() == start;
-	}
-	
-	private static boolean positionEnd(Entity entity, char end) throws JSONParserException {
-		return positionElement(entity) && (entity.getElement() == ',' || entity.getElement() == end);
 	}
 	
 	private static boolean isNext(Entity entity) throws JSONParserException{
@@ -153,13 +75,6 @@ public class JSONParser {
 				element == '\t' || 
 				element == '\n' ||
 				element == '\r';
-	}
-	
-	@FunctionalInterface
-	private interface JSONParse{
-		
-		void parse(Entity entity) throws JSONParserException;
-		
 	}
 	
 }

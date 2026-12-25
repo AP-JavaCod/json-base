@@ -4,10 +4,13 @@ import java.util.ArrayList;
 import java.util.Collection;
 import ru.objectcat.jsonstruct.entity.Entity;
 import ru.objectcat.jsonstruct.entity.StringEntity;
+import ru.objectcat.jsonstruct.parse.JSONConverter;
 import ru.objectcat.jsonstruct.parse.JSONFormat;
 import ru.objectcat.jsonstruct.parse.JSONParser;
 
 public class JSONArray extends ArrayList<Object> {
+	
+	private static final JSONConverter<JSONArray, Object> FORMAT = new ArrayJSONFormat();
 
 	public static JSONArray instalArray(Object... elements) {
 		JSONArray array = new JSONArray();
@@ -23,7 +26,7 @@ public class JSONArray extends ArrayList<Object> {
 	}
 	
 	public static JSONArray parse(Entity entit) throws JSONParserException {
-		return JSONParser.parseArray(entit);
+		return FORMAT.parse(entit);
 	}
 	
 	@Override
@@ -68,7 +71,30 @@ public class JSONArray extends ArrayList<Object> {
 	
 	@Override
 	public String toString() {
-		return JSONFormat.formatJSONArray(this);
+		return FORMAT.format(this);
+	}
+	
+	private static class ArrayJSONFormat extends  JSONConverter<JSONArray, Object> {
+		
+		public ArrayJSONFormat() {
+			super('[', ']');
+		}
+		
+		@Override
+		protected String formatValue(Object element) {
+			return JSONFormat.formatJSONValue(element);
+		}
+		
+		@Override
+		protected JSONArray createJSON() {
+			return new JSONArray();
+		}
+		
+		@Override
+		protected void parseValue(JSONArray json, Entity entity) throws JSONParserException {
+			json.add(JSONParser.parseValue(entity));
+		}
+		
 	}
 	
 }
